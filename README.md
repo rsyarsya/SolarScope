@@ -14,6 +14,7 @@ Proyek mata kuliah **Junior Project** dengan tema **Climate Action**.
   <a href="#screenshot">Screenshot</a> ·
   <a href="#fitur">Fitur</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
+  <a href="#arsitektur-dan-alur-backend">Arsitektur</a> ·
   <a href="#tech-stack">Tech stack</a>
   <br />
   <a href="#menjalankan-lokal">Menjalankan lokal</a> ·
@@ -74,6 +75,22 @@ Proyek mata kuliah **Junior Project** dengan tema **Climate Action**.
 2. **Ambil data radiasi.** SolarScope meminta 12 nilai rata-rata radiasi harian bulanan dari NASA POWER berdasarkan latitude dan longitude.
 3. **Hitung energi.** Estimasi bulanan memperhitungkan kapasitas sistem, radiasi harian rata-rata, jumlah hari dalam bulan, dan *performance ratio* (PR) dengan nilai awal **0,75**. Total tahunan adalah jumlah estimasi Januari–Desember.
 4. **Simpan atau bandingkan.** PostgreSQL menyimpan hasil dan rincian bulanan. Perbandingan memakai kembali radiasi, lokasi, dan PR dari hasil yang dibuka, sehingga kapasitas menjadi satu-satunya pembeda.
+
+---
+
+## Arsitektur dan alur backend
+
+### Arsitektur software
+
+Antarmuka WinForms memakai `SolarScope.Core` sebagai pustaka di aplikasi Windows. Aplikasi mengambil radiasi dari NASA POWER, memakai Geoapify untuk peta dan nama wilayah, serta menyimpan riwayat di PostgreSQL pada Supabase.
+
+[![Arsitektur SolarScope yang menghubungkan aplikasi desktop dan pustaka Core dengan Geoapify, NASA POWER, serta PostgreSQL di Supabase](docs/diagrams/software-architecture.svg)](docs/diagrams/software-architecture.svg)
+
+### Logika backend
+
+Setelah input dinyatakan valid, SolarScope memakai data radiasi dari cache sesi atau mengambilnya dari NASA POWER. Pengguna dapat menyimpan hasil atau membandingkan kapasitas dengan data radiasi yang sama.
+
+[![Alur backend SolarScope dari validasi input, pengambilan radiasi, dan estimasi hingga perbandingan atau penyimpanan hasil](docs/diagrams/backend-flow.svg)](docs/diagrams/backend-flow.svg)
 
 Dokumentasi selengkapnya tersedia di [Arsitektur backend](docs/backend-architecture.md) dan [Diagram sistem](docs/diagrams/README.md).
 

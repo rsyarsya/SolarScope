@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backend-flow-title backend-flow-desc" id="backend-flow-root">
+<title id="backend-flow-title">Alur logika backend SolarScope</title>
+<desc id="backend-flow-desc">Simulasi memvalidasi input, mengambil radiasi dari cache atau NASA POWER, lalu menghitung dua belas bulan. Hasil dapat disimpan ke PostgreSQL atau dipakai ulang untuk membandingkan kapasitas.</desc>
+<defs>
+      <style>#backend-flow-root { color: #1F2A21; font-family: Segoe UI, system-ui, sans-serif; }
+      #backend-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#backend-flow-root .diagram-container { overflow-x: visible; }
+}</style><marker id="backend-flow-standard" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4F5E52"/></marker>
+<marker id="backend-flow-external" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#234C1C"/></marker></defs>
+<rect x="0" y="0" width="960" height="600" fill="#F7F8F4"/>
+<text x="40" y="58" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="28" font-weight="600">Alur logika backend</text>
+<line x1="276" y1="132" x2="276" y2="156" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<line x1="276" y1="244" x2="276" y2="276" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<line x1="452" y1="200" x2="636" y2="200" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<line x1="276" y1="344" x2="276" y2="364" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<line x1="276" y1="432" x2="276" y2="456" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<path d="M 472,312 H 680 Q 688,312 688,304 V 244" fill="none" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<path d="M 472,398 H 812 Q 820,398 820,390 V 244" fill="none" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<line x1="472" y1="468" x2="632" y2="468" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<path d="M 472,508 H 536 Q 544,508 544,516 V 540 Q 544,548 552,548 H 632" fill="none" stroke="#4F5E52" stroke-width="1.5" marker-end="url(#backend-flow-standard)"/>
+<rect x="297.0" y="253" width="24" height="14" rx="2" fill="#F7F8F4" stroke="none" /><text x="309" y="264" text-anchor="middle" fill="#4F5E52" font-family="Consolas, ui-monospace, monospace" font-size="8" font-weight="400">YA</text>
+<rect x="519.0" y="176" width="42" height="14" rx="2" fill="#F7F8F4" stroke="none" /><text x="540" y="187" text-anchor="middle" fill="#4F5E52" font-family="Consolas, ui-monospace, monospace" font-size="8" font-weight="400">TIDAK</text>
+<rect x="527.0" y="289" width="42" height="14" rx="2" fill="#F7F8F4" stroke="none" /><text x="548" y="300" text-anchor="middle" fill="#4F5E52" font-family="Consolas, ui-monospace, monospace" font-size="8" font-weight="400">GAGAL</text>
+<rect x="527.0" y="375" width="42" height="14" rx="2" fill="#F7F8F4" stroke="none" /><text x="548" y="386" text-anchor="middle" fill="#4F5E52" font-family="Consolas, ui-monospace, monospace" font-size="8" font-weight="400">GAGAL</text>
+<rect x="80" y="84" width="392" height="48" rx="20" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="100" y="103.5" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Hitung estimasi</text>
+<text x="100" y="120.5" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Nama, koordinat, dan kapasitas sistem</text>
+<polygon points="276,156 452,200 276,244 100,200" fill="#FFFFFF" stroke="#4F5E52" stroke-width="1.5"/>
+<text x="276" y="204" text-anchor="middle" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Input valid?</text>
+<rect x="636" y="160" width="284" height="84" rx="6" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="656" y="197.5" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Tampilkan pesan kesalahan</text>
+<text x="656" y="214.5" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Input, radiasi, atau perhitungan.</text>
+<rect x="80" y="276" width="392" height="68" rx="6" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="100" y="297.0" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Baca radiasi untuk 12 bulan</text>
+<text x="100" y="314.0" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Pakai cache sesi per koordinat jika tersedia.</text>
+<text x="100" y="331.0" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Jika kosong, ambil dan validasi data NASA POWER.</text>
+<rect x="80" y="364" width="392" height="68" rx="6" fill="#FFFBE6" stroke="#347928" />
+<text x="100" y="385.0" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Hitung estimasi energi</text>
+<text x="100" y="402.0" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Kapasitas × radiasi harian × hari dalam bulan × PR</text>
+<text x="100" y="419.0" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Jumlahkan hasil Januari hingga Desember.</text>
+<rect x="80" y="456" width="392" height="76" rx="6" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="100" y="489.5" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Tampilkan hasil</text>
+<text x="100" y="506.5" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Energi bulanan dan tahunan dalam kWh</text>
+<rect x="632" y="440" width="288" height="56" rx="6" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="652" y="463.5" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Bandingkan kapasitas</text>
+<text x="652" y="480.5" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Pakai radiasi dan PR dari hasil acuan.</text>
+<rect x="632" y="520" width="288" height="56" rx="6" fill="#FFFFFF" stroke="#4F5E52" />
+<text x="652" y="543.5" text-anchor="start" fill="#1F2A21" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Simpan ke Riwayat</text>
+<text x="652" y="560.5" text-anchor="start" fill="#4F5E52" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="400">Ringkasan dan 12 bulan, satu transaksi.</text>
+</svg>
