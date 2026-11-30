@@ -87,8 +87,8 @@ public partial class Form1 : Form
         errorKapasitas.Text = CapacityInput.TryParse(nudKapasitas.Text, out _) ? "" : CapacityInput.ErrorMessage;
         bool validLatitude = TryCoordinate(tbLatitude.Text, 90, out double latitude);
         bool validLongitude = TryCoordinate(tbLongitude.Text, 180, out double longitude);
-        errorKoordinat.Text = validLatitude ? "" : "Masukkan Latitude antara −90 dan 90.";
-        errorLongitude.Text = validLongitude ? "" : "Masukkan Longitude antara −180 dan 180.";
+        errorKoordinat.Text = validLatitude ? "" : "Masukkan lintang antara −90 dan 90.";
+        errorLongitude.Text = validLongitude ? "" : "Masukkan bujur antara −180 dan 180.";
         if (errorNama.Text.Length > 0) { tbNamaSimulasi.Focus(); return; }
         if (errorLokasi.Text.Length > 0) { tbLokasi.Focus(); return; }
         if (!validLatitude) { tbLatitude.Focus(); return; }
@@ -155,7 +155,7 @@ public partial class Form1 : Form
         Visible = false, AccessibleRole = AccessibleRole.Alert
     };
 
-    private static Control Field(string title, Control editor, Label error, string? unit = null)
+    private static Control Field(string title, Control editor, Label error, string? unit = null, Button? action = null)
     {
         var caption = DesktopLayout.Text(title, 10.5f, true);
         editor.AccessibleName = title.Replace("&", "") + (unit is null ? "" : $" ({unit})");
@@ -189,7 +189,13 @@ public partial class Form1 : Form
             error.Visible = error.Text.Length > 0;
             RefreshBorder();
         };
-        return Stack(4, caption, border, error);
+        if (action is null) return Stack(4, caption, border, error);
+
+        var row = Across(border, action);
+        border.Dock = DockStyle.Top;
+        action.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        action.Margin = new Padding(12, 0, 0, 0);
+        return Stack(4, caption, row, error);
     }
 
     private static bool TryCoordinate(string text, int limit, out double value) =>

@@ -7,14 +7,14 @@ partial class PanduanForm
 
     private void InitializeComponent()
     {
-        var latitude = Coordinate("Latitude", "−7,7956");
-        var longitude = Coordinate("Longitude", "110,3695");
+        var latitude = Coordinate("Lintang", "−7,7956");
+        var longitude = Coordinate("Bujur", "110,3695");
         var examples = Actions(DesktopLayout.Text("Contoh Yogyakarta", 10.5f, true), latitude, longitude);
         foreach (Control child in examples.Controls) child.Anchor = AnchorStyles.None;
         var content = Stack(18,
             Stack(8, DesktopLayout.Text("Mengisi koordinat", 15, true),
-                Wrap("Cari lokasi di aplikasi peta, lalu salin latitude dan longitude dalam derajat desimal. Masukkan latitude terlebih dahulu."),
-                examples, Wrap("Latitude berkisar dari −90 hingga 90. Longitude berkisar dari −180 hingga 180.", 9.5f)),
+                Wrap("Cari lokasi di aplikasi peta, lalu salin lintang dan bujur dalam derajat desimal."),
+                examples, Wrap("Lintang berkisar dari −90 hingga 90. Bujur berkisar dari −180 hingga 180.", 9.5f)),
             Rule(),
             Stack(8, DesktopLayout.Text("Arti kWp dan kWh", 15, true),
                 Wrap("kWp menunjukkan daya puncak panel. Enam panel 500 Wp memiliki kapasitas total 3 kWp."),

@@ -35,7 +35,7 @@ public partial class HasilForm : Form
         else
         {
             btnSave.Enabled = true;
-            lblStatus.Text = "Simulasi belum tersimpan. Coba Simpan lagi. " + saved.ErrorMessage;
+            lblStatus.Text = "Simulasi belum tersimpan. " + saved.ErrorMessage;
             lblStatus.AccessibleRole = AccessibleRole.Alert;
         }
     }
@@ -44,7 +44,8 @@ public partial class HasilForm : Form
     {
         var estimate = result.Estimate;
         var summary = result.Estimate.Summary!;
-        lblIdentitas.Text = $"{estimate.ScenarioName} · {estimate.Location.LocationName} · {Energy(estimate.SystemParameter.SystemCapacityKwp)} kWp";
+        lblIdentitas.Text = estimate.ScenarioName;
+        lblLokasiKapasitas.Text = $"{estimate.Location.LocationName} ({Energy(estimate.SystemParameter.SystemCapacityKwp)} kWp)";
         lblIdentitas.AccessibleDescription = lblIdentitas.Text;
         Column(dgvBulanan, "month", "Bulan");
         Column(dgvBulanan, "energy", "Estimasi energi (kWh)", numeric: true);
@@ -56,8 +57,8 @@ public partial class HasilForm : Form
         lblTotalValue.AccessibleName = $"{lblTotalValue.Text} kWh";
         var highest = summary.MonthlyProductions.MaxBy(month => month.EstimatedEnergyKwh)!;
         var lowest = summary.MonthlyProductions.MinBy(month => month.EstimatedEnergyKwh)!;
-        lblTertinggiValue.Text = $"{highest.MonthName} · {Energy(highest.EstimatedEnergyKwh)} kWh";
-        lblTerendahValue.Text = $"{lowest.MonthName} · {Energy(lowest.EstimatedEnergyKwh)} kWh";
+        lblTertinggiValue.Text = $"{highest.MonthName} ({Energy(highest.EstimatedEnergyKwh)} kWh)";
+        lblTerendahValue.Text = $"{lowest.MonthName} ({Energy(lowest.EstimatedEnergyKwh)} kWh)";
     }
 
     private static string Energy(double value) => value.ToString("N2", DisplayFormat.Culture);
