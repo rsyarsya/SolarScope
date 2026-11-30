@@ -110,6 +110,14 @@ public sealed class AppController : ApplicationContext
         Navigate(Screen.Result);
     }
 
+    internal void ReturnToComparisonSource(SolarScope.Core.Models.Simulation source)
+    {
+        if (ReferenceEquals(shownResult?.Estimate, source))
+            Navigate(Screen.Result);
+        else if (Session.CurrentResult is { } current && ReferenceEquals(current.Estimate, source))
+            ShowResult(current, Screen.Input);
+    }
+
     internal void ForgetDeletedSimulation(int id)
     {
         Session.ForgetResult(id);

@@ -20,6 +20,7 @@ partial class BerandaForm
         recentSection = Stack(10, DesktopLayout.Text("Simulasi terakhir", 15, true), recentGrid);
         recentSection.Visible = false;
         lblRecentStatus = Note("");
+        lblRecentStatus.Name = "lblRecentStatus";
         lblRecentStatus.Visible = false;
         Page(this, "Beranda", Stack(26, Across(Title("Beranda"), btnCreate), recentSection, lblRecentStatus));
     }

@@ -12,6 +12,7 @@ partial class PerbandinganForm
     private Button btnHistory = null!;
     private TextBox alternative = null!;
     private TextBox additional = null!;
+    private Button btnBackToResult = null!;
     private Button btnCompare = null!;
     private DataGridView dgvComparison = null!;
     private Label lblValidation = null!;
@@ -56,7 +57,8 @@ partial class PerbandinganForm
         lblValidation.AccessibleRole = AccessibleRole.Alert;
         monthlyCaption = DesktopLayout.Text("Estimasi bulanan (kWh)", 10.5f, true);
         monthlyCaption.Visible = false;
-        Page(this, "Perbandingan", Stack(12, Title("Perbandingan"), empty, sourceCard,
+        btnBackToResult = Button("btnBackToResult", "Kembali ke hasil");
+        Page(this, "Perbandingan", Stack(12, Across(Title("Perbandingan"), btnBackToResult), empty, sourceCard,
             lblValidation, Stack(6, monthlyCaption, Stack(0, dgvComparison, totals))));
         AcceptButton = btnCompare;
     }

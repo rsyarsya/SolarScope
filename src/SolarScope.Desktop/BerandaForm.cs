@@ -18,7 +18,7 @@ public partial class BerandaForm : Form
         if (IsDisposed) return;
         if (!recent.IsSuccess)
         {
-            lblRecentStatus.Text = recent.ErrorMessage;
+            lblRecentStatus.Text = "Simulasi terakhir gagal dimuat. Anda tetap dapat membuat simulasi baru. " + recent.ErrorMessage;
             return;
         }
 

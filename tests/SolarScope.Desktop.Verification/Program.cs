@@ -77,8 +77,36 @@ internal static class Program
         var location = (TextBox)inputForm.Controls.Find("tbLokasi",true).Single();
         var latitude = (TextBox)inputForm.Controls.Find("tbLatitude",true).Single();
         var longitude = (TextBox)inputForm.Controls.Find("tbLongitude",true).Single();
-        var capacity = (NumericUpDown)inputForm.Controls.Find("nudKapasitas",true).Single();
+        var capacity = (TextBox)inputForm.Controls.Find("nudKapasitas",true).Single();
         var preview = (Button)inputForm.Controls.Find("btnLihatHasil",true).Single();
+        foreach (var culture in new[] { "id-ID", "en-US" })
+        {
+            var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = new(culture);
+                foreach (var text in new[] { "2.5", "2,5", "0,01", "10000" })
+                {
+                    capacity.Text = text;
+                    Check(controller.Session.Draft.Capacity == decimal.Parse(text.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture),
+                        $"Capacity {text} retains its value in {culture}");
+                }
+            }
+            finally { System.Globalization.CultureInfo.CurrentCulture = originalCulture; }
+        }
+        name.Text = "Uji kapasitas"; location.Text = "Yogyakarta";
+        latitude.Text = "-7,7956"; longitude.Text = "110,3695";
+        foreach (var text in new[] { "", "0", "-1", "10001", "2,555", "1,000.50" })
+        {
+            capacity.Text = text;
+            preview.PerformClick();
+            Check(controller.ActivePage == inputForm && capacity.Text == text
+                && inputForm.Controls.Find("errorKapasitas", true).Single().Text.Length > 0 && handler.RequestCount == 0,
+                $"Invalid capacity '{text}' stays editable without calling NASA");
+        }
+        capacity.Text = "2.5";
+        inputForm.ValidateChildren();
+        Check(controller.Session.Draft.Capacity == 2.5m, "Decimal point capacity retains its value");
         name.Text="  "; preview.PerformClick();
         Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorNama",true).Single().Text.Length>0, "Whitespace name is rejected inline");
         name.Text="Draft tetap"; location.Text=""; preview.PerformClick();
@@ -86,9 +114,9 @@ internal static class Program
         location.Text="Yogyakarta"; latitude.Text="-91"; longitude.Text="110.3695"; preview.PerformClick();
         Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorKoordinat",true).Single().Text.Contains("Latitude") && handler.RequestCount == 0,
             "Out-of-range coordinates are rejected before requesting data");
-        latitude.Text="-7,7956"; capacity.Value=0; preview.PerformClick();
+        latitude.Text="-7,7956"; capacity.Text="0"; preview.PerformClick();
         Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorKapasitas",true).Single().Text.Length>0, "Zero capacity is rejected inline");
-        capacity.Value=2;
+        capacity.Text="2";
         if (!live)
         {
             preview.PerformClick();
@@ -127,7 +155,9 @@ internal static class Program
         var fromNewResult = VerifyComparison(controller.ActivePage, firstTotal);
         Check(handler.RequestCount == requestsBeforeComparison && history.SaveRequests == 0,
             "Comparing an open result reuses its data without network or persistence calls");
-        controller.Navigate(Screen.Result);
+        ((Button)controller.ActivePage.Controls.Find("btnBackToResult", true).Single()).PerformClick();
+        Check(controller.ActivePage is HasilForm && ReferenceEquals(controller.Session.CurrentResult, first),
+            "Comparison returns to the unsaved source result");
         results = controller.ActivePage;
         save = (Button)results.Controls.Find("btnSave", true).Single();
         var saveStatus = (Label)results.Controls.Find("lblStatus", true).Single();
@@ -138,7 +168,7 @@ internal static class Program
             "Pending save shows progress and prevents a second request");
         failedSave.SetResult(false);
         WaitFor(() => save.Enabled);
-        Check(first.Estimate.SimulationId == 0 && history.Count == 0 && saveStatus.Text == TestSimulationRepository.Error,
+        Check(first.Estimate.SimulationId == 0 && history.Count == 0 && saveStatus.Text.Contains("Simulasi belum tersimpan") && saveStatus.Text.Contains(TestSimulationRepository.Error),
             "Failed save leaves the result unsaved and allows retry");
         save.PerformClick();
         WaitFor(() => save.Text == "Tersimpan");
@@ -147,13 +177,20 @@ internal static class Program
         Check(controller.ActivePage is Form1, "Result back returns to Input");
         inputForm = controller.ActivePage!;
         Check(inputForm.Controls.Find("tbLatitude", true).Single().Text == "-7,7956", "Coordinates survive returning to the input form");
+        ((TextBox)inputForm.Controls.Find("nudKapasitas", true).Single()).Text = "2.00";
         ((Button)inputForm.Controls.Find("btnLihatHasil", true).Single()).PerformClick();
         Check(controller.ActivePage is HasilForm && ReferenceEquals(controller.Session.CurrentResult, first)
             && !controller.ActivePage.Controls.Find("btnSave", true).Single().Enabled,
             "Unchanged input reopens the saved result without allowing a duplicate insert");
         controller.Navigate(Screen.Input);
         inputForm = controller.ActivePage!;
-        ((NumericUpDown)inputForm.Controls.Find("nudKapasitas", true).Single()).Value = 4;
+        ((TextBox)inputForm.Controls.Find("nudKapasitas", true).Single()).Text = "invalid";
+        controller.Navigate(Screen.Guide);
+        controller.Navigate(Screen.Input);
+        inputForm = controller.ActivePage;
+        Check(inputForm.Controls.Find("nudKapasitas", true).Single().Text == "invalid",
+            "Invalid capacity text survives navigation");
+        ((TextBox)inputForm.Controls.Find("nudKapasitas", true).Single()).Text = "4";
         int requestsBeforeRecalculation = handler.RequestCount;
         ((Button)inputForm.Controls.Find("btnLihatHasil", true).Single()).PerformClick();
         WaitFor(() => controller.ActivePage is HasilForm { Visible: true } && inputForm.IsDisposed);
@@ -162,6 +199,11 @@ internal static class Program
         var second = controller.Session.CurrentResult!;
         Check(!ReferenceEquals(second, first) && Math.Abs(second.Estimate.Summary!.TotalAnnualEnergyKwh - 2 * firstTotal) <= 0.120001,
             "Doubling capacity approximately doubles the estimate");
+        history.FailNextList = true;
+        controller.Navigate(Screen.Home);
+        WaitFor(() => controller.ActivePage.Controls.Find("lblRecentStatus", true).Single().Text.Contains("tetap dapat"));
+        Check(controller.ActivePage.Controls.Find("btnCreate", true).Single().Enabled,
+            "Home database failure still offers a new simulation");
         controller.Navigate(Screen.Home);
         var recent = (DataGridView)controller.ActivePage.Controls.Find("recentGrid", true).Single();
         WaitFor(() => recent.Rows.Count == 1);
@@ -174,7 +216,7 @@ internal static class Program
         var historyStatus = (Label)historyPage.Controls.Find("lblStatus", true).Single();
         var refresh = (Button)historyPage.Controls.Find("btnRefresh", true).Single();
         var open = (Button)historyPage.Controls.Find("btnOpen", true).Single();
-        WaitFor(() => historyStatus.Text == TestSimulationRepository.Error);
+        WaitFor(() => historyStatus.Text.Contains("Muat ulang"));
         Check(!historyGrid.Visible && !open.Enabled && refresh.Enabled, "Failed history load shows an error and offers retry");
         refresh.PerformClick();
         WaitFor(() => open.Enabled);
@@ -205,6 +247,11 @@ internal static class Program
         var fromHistory = VerifyComparison(controller.ActivePage, firstTotal);
         Check(fromHistory.SequenceEqual(fromNewResult) && handler.RequestCount == requestsBeforeComparison && history.SaveRequests == 2,
             "Reopened history yields identical comparison values without a new request or write");
+        ((Button)controller.ActivePage.Controls.Find("btnBackToResult", true).Single()).PerformClick();
+        Check(controller.ActivePage is HasilForm
+            && controller.ActivePage.Controls.Find("btnKembali", true).Single().Visible
+            && !controller.ActivePage.Controls.Find("btnSave", true).Single().Visible,
+            "Comparison returns to history detail with the original actions");
         controller.Navigate(Screen.History);
         var delete = (Button)controller.ActivePage.Controls.Find("btnDelete", true).Single();
         WaitFor(() => delete.Enabled);
