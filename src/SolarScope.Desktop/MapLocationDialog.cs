@@ -8,6 +8,8 @@ using Mapsui.Projections;
 using Mapsui.Tiling.Layers;
 using Mapsui.UI.WindowsForms;
 using SolarScope.Core.Services;
+using SkiaSharp;
+using SkiaSharp.Views.Desktop;
 using SymbolStyle = Mapsui.Styles.SymbolStyle;
 using SymbolType = Mapsui.Styles.SymbolType;
 using static SolarScope.DesktopLayout;
@@ -31,6 +33,7 @@ internal sealed record MapSelection(MapPoint Point, string? Region);
 internal sealed class MapLocationDialog : Form
 {
     private const string Tiles = "https://maps.geoapify.com/v1/tile/osm-carto";
+    private const string KeyboardInstructions = "Tab ke peta. Panah menggeser, Spasi memilih titik tengah.";
     private const double ZoomZeroResolution = 156543.03392804097;
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly SemaphoreSlim TileRequests = new(1);
@@ -48,7 +51,7 @@ internal sealed class MapLocationDialog : Form
         }
     };
     private readonly Label status = Note("");
-    private readonly Label keyboardHelp = Note("Fokuskan peta dengan Tab. Panah menggeser peta, Spasi memilih titik tengah, Enter mengonfirmasi, Esc membatalkan.");
+    private readonly Label keyboardHelp = Note(KeyboardInstructions);
     private readonly Label coordinates = Note("Klik peta untuk memilih titik.");
     private readonly Button retry = Button("btnRetryMap", "Muat ulang peta");
     private readonly Button confirm = Button("btnUseMapLocation", "Gunakan lokasi ini", primary: true);
@@ -83,6 +86,15 @@ internal sealed class MapLocationDialog : Form
         Font = DesktopLayout.Font(11);
 
         keyboardHelp.Dock = DockStyle.Top;
+        map.AccessibleDescription = KeyboardInstructions;
+        var canvas = map.Controls.OfType<SKControl>().Single();
+        canvas.AccessibleName = "Peta lokasi";
+        canvas.AccessibleDescription = KeyboardInstructions;
+        canvas.PaintSurface += DrawCenterTarget;
+        canvas.GotFocus += (_, _) => map.RefreshGraphics();
+        canvas.LostFocus += (_, _) => map.RefreshGraphics();
+        map.Enter += (_, _) => map.RefreshGraphics();
+        map.Leave += (_, _) => map.RefreshGraphics();
         status.Name = "mapStatus";
         status.AccessibleRole = AccessibleRole.Alert;
         coordinates.Name = "mapCoordinates";
@@ -116,7 +128,9 @@ internal sealed class MapLocationDialog : Form
             if (e.GestureType != GestureType.SingleTap || !mapReady || resolving) return;
             var (longitude, latitude) = SphericalMercator.ToLonLat(e.WorldPosition.X, e.WorldPosition.Y);
             var selected = new MapPoint(latitude, longitude);
-            if (selected.CanPlot) SetPoint(selected);
+            if (!selected.CanPlot) return;
+            canvas.Focus();
+            SetPoint(selected);
         };
         map.Map.Layers.Add(marker);
         if (initial is { CanPlot: true } existing) SetPoint(existing);
@@ -155,12 +169,40 @@ internal sealed class MapLocationDialog : Form
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
+    private void DrawCenterTarget(object? sender, SKPaintSurfaceEventArgs e)
+    {
+        if (!map.ContainsFocus || !mapReady || resolving) return;
+
+        var canvas = e.Surface.Canvas;
+        var x = e.Info.Width / 2f;
+        var y = e.Info.Height / 2f;
+        var scale = map.DeviceDpi / 96f;
+        var radius = 13 * scale;
+        var gap = 4 * scale;
+        using var stroke = new SKPaint { IsAntialias = true, StrokeCap = SKStrokeCap.Round };
+        canvas.Save();
+        canvas.ResetMatrix();
+        DrawCross(SKColors.White, 5 * scale);
+        DrawCross(SKColors.Black, 2 * scale);
+        canvas.Restore();
+
+        void DrawCross(SKColor color, float width)
+        {
+            stroke.Color = color;
+            stroke.StrokeWidth = width;
+            canvas.DrawLine(x - radius, y, x - gap, y, stroke);
+            canvas.DrawLine(x + gap, y, x + radius, y, stroke);
+            canvas.DrawLine(x, y - radius, x, y - gap, stroke);
+            canvas.DrawLine(x, y + gap, x, y + radius, stroke);
+        }
+    }
+
     private void SetPoint(MapPoint selected)
     {
         point = selected;
         var rounded = selected.Rounded();
         marker.Features = [new PointFeature(selected.ToWorld())];
-        coordinates.Text = $"Lat. {Form1.FormatCoordinate(rounded.Latitude)}  ·  Lon. {Form1.FormatCoordinate(rounded.Longitude)}";
+        coordinates.Text = $"Lintang {Form1.FormatCoordinate(rounded.Latitude)}\nBujur {Form1.FormatCoordinate(rounded.Longitude)}";
         confirm.Enabled = mapReady && !resolving;
         map.RefreshGraphics();
     }
@@ -172,6 +214,7 @@ internal sealed class MapLocationDialog : Form
         currentLoad = load;
         if (tiles is not null) map.Map.Layers.Remove(tiles);
         mapReady = false;
+        map.RefreshGraphics();
         confirm.Enabled = retry.Visible = false;
         status.Text = "Memuat peta…";
         var schema = new GlobalSphericalMercator();
@@ -240,6 +283,7 @@ internal sealed class MapLocationDialog : Form
                 if (ready)
                 {
                     mapReady = true;
+                    map.RefreshGraphics();
                     confirm.Enabled = !resolving && point is not null;
                 }
                 else retry.Visible = !resolving;
@@ -255,6 +299,7 @@ internal sealed class MapLocationDialog : Form
     {
         if (resolving || !mapReady || point is not { } selected) return;
         resolving = true;
+        map.RefreshGraphics();
         confirm.Enabled = retry.Enabled = map.Enabled = false;
         status.Text = "Mencari nama wilayah…";
         var token = lifetime.Token;

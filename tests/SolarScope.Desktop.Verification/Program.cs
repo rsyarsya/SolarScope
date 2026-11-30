@@ -79,6 +79,18 @@ internal static class Program
         var longitude = (TextBox)inputForm.Controls.Find("tbLongitude",true).Single();
         var capacity = (TextBox)inputForm.Controls.Find("nudKapasitas",true).Single();
         var preview = (Button)inputForm.Controls.Find("btnLihatHasil",true).Single();
+        var pickLocation = (Button)inputForm.Controls.Find("btnPickLocation", true).Single();
+        window.Size = new System.Drawing.Size(window.LogicalToDeviceUnits(960), window.LogicalToDeviceUnits(680));
+        Application.DoEvents();
+        var pickerBounds = pickLocation.RectangleToScreen(pickLocation.ClientRectangle);
+        var locationBounds = location.RectangleToScreen(location.ClientRectangle);
+        Check(pickLocation.Height <= window.LogicalToDeviceUnits(44)
+            && pickerBounds.Left > locationBounds.Right
+            && pickerBounds.Left - locationBounds.Right <= window.LogicalToDeviceUnits(30)
+            && pickerBounds.Top <= locationBounds.Top
+            && pickerBounds.Bottom >= locationBounds.Bottom,
+            "The secondary map button is compact and aligned with the location field");
+        window.Bounds = bounds;
         foreach (var culture in new[] { "id-ID", "en-US" })
         {
             var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
@@ -112,7 +124,7 @@ internal static class Program
         name.Text="Draft tetap"; location.Text=""; preview.PerformClick();
         Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorLokasi",true).Single().Text.Length>0, "Empty location is rejected inline");
         location.Text="Yogyakarta"; latitude.Text="-91"; longitude.Text="110.3695"; preview.PerformClick();
-        Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorKoordinat",true).Single().Text.Contains("Latitude") && handler.RequestCount == 0,
+        Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorKoordinat",true).Single().Text.Contains("lintang") && handler.RequestCount == 0,
             "Out-of-range coordinates are rejected before requesting data");
         latitude.Text="-7,7956"; capacity.Text="0"; preview.PerformClick();
         Check(controller.ActivePage == inputForm && inputForm.Controls.Find("errorKapasitas",true).Single().Text.Length>0, "Zero capacity is rejected inline");
@@ -201,7 +213,7 @@ internal static class Program
             "Doubling capacity approximately doubles the estimate");
         history.FailNextList = true;
         controller.Navigate(Screen.Home);
-        WaitFor(() => controller.ActivePage.Controls.Find("lblRecentStatus", true).Single().Text.Contains("tetap dapat"));
+        WaitFor(() => controller.ActivePage.Controls.Find("lblRecentStatus", true).Single().Text.Contains("Buat simulasi baru"));
         Check(controller.ActivePage.Controls.Find("btnCreate", true).Single().Enabled,
             "Home database failure still offers a new simulation");
         controller.Navigate(Screen.Home);
@@ -266,7 +278,7 @@ internal static class Program
         Check(history.Count == 0 && ((DataGridView)controller.ActivePage.Controls.Find("dgvHistory", true).Single()).Rows.Count == 0,
             "Successful deletion removes the row and disables row actions");
         controller.Navigate(Screen.Comparison);
-        Check(controller.ActivePage.Controls.Find("lblComparisonDetails", true).Single().Text.Contains("Acuan 4 kWp"),
+        Check(controller.ActivePage.Controls.Find("lblComparisonDetails", true).Single().Text.Contains("Kapasitas acuan 4 kWp"),
             "Deleting the viewed source falls back to the still-available simulation");
         controller.Navigate(Screen.Home);
         Application.DoEvents();
@@ -304,6 +316,9 @@ internal static class Program
         Check(grid.Visible && grid.Rows.Count == 12 && grid.Columns.Count == 3
             && comparison.Controls.Find("lblComparisonTotal0", true).Single().Text == firstTotal.ToString("N2", DisplayFormat.Culture),
             "Two-way comparison shows the original result and all twelve months");
+        var annual = comparison.Controls.Find("lblComparisonTotal0", true).Single();
+        Check(annual.RectangleToScreen(annual.ClientRectangle).Bottom < grid.RectangleToScreen(grid.ClientRectangle).Top,
+            "The annual estimates appear before monthly detail");
         var values = grid.Rows.Cast<DataGridViewRow>().SelectMany(row => row.Cells.Cast<DataGridViewCell>())
             .Select(cell => cell.Value?.ToString() ?? "").ToArray();
         second.Text = "5.5";
@@ -311,6 +326,23 @@ internal static class Program
         compare.PerformClick();
         Check(grid.Visible && grid.Rows.Count == 12 && grid.Columns.Count == 4
             && grid.Columns[3].HeaderText == "5,5 kWp", "A third capacity accepts a decimal point and retains input order");
+        second.Text = "10000";
+        compare.PerformClick();
+        var total = comparison.Controls.Find("lblComparisonTotal2", true).Single();
+        Check(grid.Rows.Count == 12 && grid.Columns[3].HeaderText == "10000 kWp"
+            && total.Visible && total.Text.Length > 8 && total.AccessibleName!.Contains("10000 kWp"),
+            "The annual summary associates a large total with its capacity and keeps all months");
+
+        var window = comparison.TopLevelControl as Form ?? throw new InvalidOperationException("Comparison is not hosted in a window.");
+        var originalSize = window.Size;
+        window.Size = window.MinimumSize;
+        Application.DoEvents();
+        var viewport = comparison.Controls.OfType<Panel>().Single();
+        Check(!viewport.HorizontalScroll.Visible && viewport.VerticalScroll.Visible
+            && grid.DisplayedRowCount(false) == 12,
+            "The compact comparison can scroll vertically to all monthly rows without horizontal scrolling");
+        window.Size = originalSize;
+        viewport.AutoScrollPosition = System.Drawing.Point.Empty;
         return values;
     }
 

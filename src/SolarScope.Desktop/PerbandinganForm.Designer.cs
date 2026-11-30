@@ -59,7 +59,7 @@ partial class PerbandinganForm
         monthlyCaption.Visible = false;
         btnBackToResult = Button("btnBackToResult", "Kembali ke hasil");
         Page(this, "Perbandingan", Stack(12, Across(Title("Perbandingan"), btnBackToResult), empty, sourceCard,
-            lblValidation, Stack(6, monthlyCaption, Stack(0, dgvComparison, totals))));
+            lblValidation, totals, Stack(6, monthlyCaption, dgvComparison)));
         AcceptButton = btnCompare;
     }
 

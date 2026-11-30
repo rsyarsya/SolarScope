@@ -71,6 +71,18 @@ internal static class MapLocationVerification
             WaitFor(() => (bool)dialog.GetType().GetField("mapReady", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!);
             for (var attempt = 0; attempt < 12 && !map.ContainsFocus; attempt++) Press(dialog, Keys.Tab);
             Check(map.ContainsFocus, "Map canvas accepts keyboard focus");
+            dialog.Size = dialog.MinimumSize;
+            Application.DoEvents();
+            var help = Walk(dialog).OfType<Label>().Single(item => item.Text.StartsWith("Tab ke peta."));
+            var dialogBounds = dialog.RectangleToScreen(dialog.ClientRectangle);
+            Check(dialogBounds.Contains(help.RectangleToScreen(help.ClientRectangle))
+                && dialogBounds.Contains(Find<Button>(dialog, "btnUseMapLocation").RectangleToScreen(
+                    Find<Button>(dialog, "btnUseMapLocation").ClientRectangle)),
+                "Map shortcuts and confirmation fit the minimum dialog size");
+            Check(map.AccessibleDescription?.Contains("Spasi") == true
+                && map.Controls.Cast<Control>().Single().AccessibleDescription?.Contains("Spasi") == true
+                && !Find<Button>(dialog, "btnUseMapLocation").Enabled,
+                "The map offers its center as a keyboard target without selecting a location");
             var before = map.Map.Navigator.Viewport.CenterX;
             Press(dialog, Keys.Right);
             WaitFor(() => map.Map.Navigator.Viewport.CenterX > before);
@@ -190,6 +202,15 @@ internal static class MapLocationVerification
             });
             open.PerformClick();
             if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+        }
+    }
+
+    private static IEnumerable<Control> Walk(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            yield return child;
+            foreach (var descendant in Walk(child)) yield return descendant;
         }
     }
 

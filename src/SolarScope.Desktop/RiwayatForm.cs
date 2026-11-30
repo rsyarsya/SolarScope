@@ -50,7 +50,7 @@ public partial class RiwayatForm : Form
         if (IsDisposed) return;
         if (!history.IsSuccess)
         {
-            FinishOperation("Riwayat gagal dimuat. Klik Muat ulang untuk mencoba lagi. " + history.ErrorMessage);
+            FinishOperation("Riwayat gagal dimuat. Pilih Muat ulang. " + history.ErrorMessage);
             return;
         }
 

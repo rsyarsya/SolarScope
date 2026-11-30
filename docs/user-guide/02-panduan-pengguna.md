@@ -21,9 +21,9 @@ Simulasi (isi data) ─► Hitung estimasi ─► Hasil ─► Simpan ─► Riw
 1. Buka menu **Simulasi** (atau klik **Buat simulasi**).
 2. Isi **Nama simulasi**, misalnya `Atap rumah`.
 3. Isi lokasi dengan salah satu cara:
-   - **Manual:** isi **Nama lokasi**, **Latitude**, dan **Longitude** dalam derajat desimal. Tanda minus berarti selatan atau barat. Contoh Yogyakarta: latitude `-7,7956`, longitude `110,3695`.
-   - **Dari peta:** klik **Pilih di peta**, klik titik di peta (gunakan **+** dan **−** untuk zoom), lalu klik **Gunakan lokasi ini**. Latitude, longitude, dan **Nama lokasi** terisi otomatis (misalnya "Kota Yogyakarta").
-   - **Keyboard pada peta:** tekan Tab sampai peta fokus, gunakan panah untuk menggeser, lalu Spasi untuk memilih titik tengah. Enter mengonfirmasi dan Esc membatalkan.
+   - **Manual:** isi **Nama lokasi**, **Lintang**, dan **Bujur** dalam derajat desimal. Tanda minus berarti selatan atau barat. Contoh Yogyakarta: lintang `-7,7956`, bujur `110,3695`.
+   - **Dari peta:** klik **Pilih di peta**, klik titik di peta (gunakan **+** dan **−** untuk zoom), lalu klik **Gunakan lokasi ini**. Lintang, bujur, dan **Nama lokasi** terisi otomatis (misalnya "Kota Yogyakarta").
+   - **Keyboard pada peta:** tekan Tab sampai peta fokus, gunakan panah untuk menggeser, lalu tekan Spasi untuk memilih lokasi pada tanda bidik. Enter mengonfirmasi dan Esc membatalkan.
 4. Isi **Kapasitas sistem dalam kWp**, misalnya `2`, `2,5`, atau `2.5`. Kapasitas harus antara 0,01 dan 10.000 kWp dengan maksimal dua angka desimal.
 5. Klik **Hitung estimasi**. Aplikasi menampilkan "Mengambil data radiasi dari NASA POWER…" lalu membuka halaman Hasil.
 
