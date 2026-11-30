@@ -23,7 +23,8 @@ Simulasi (isi data) ─► Hitung estimasi ─► Hasil ─► Simpan ─► Riw
 3. Isi lokasi dengan salah satu cara:
    - **Manual:** isi **Nama lokasi**, **Latitude**, dan **Longitude** dalam derajat desimal. Tanda minus berarti selatan atau barat. Contoh Yogyakarta: latitude `-7,7956`, longitude `110,3695`.
    - **Dari peta:** klik **Pilih di peta**, klik titik di peta (gunakan **+** dan **−** untuk zoom), lalu klik **Gunakan lokasi ini**. Latitude, longitude, dan **Nama lokasi** terisi otomatis (misalnya "Kota Yogyakarta").
-4. Isi **Kapasitas sistem dalam kWp**, misalnya `2`.
+   - **Keyboard pada peta:** tekan Tab sampai peta fokus, gunakan panah untuk menggeser, lalu Spasi untuk memilih titik tengah. Enter mengonfirmasi dan Esc membatalkan.
+4. Isi **Kapasitas sistem dalam kWp**, misalnya `2`, `2,5`, atau `2.5`. Kapasitas harus antara 0,01 dan 10.000 kWp dengan maksimal dua angka desimal.
 5. Klik **Hitung estimasi**. Aplikasi menampilkan "Mengambil data radiasi dari NASA POWER…" lalu membuka halaman Hasil.
 
 ![Pilih lokasi di peta](img/03-pilih-lokasi-peta.png)
@@ -61,6 +62,8 @@ Jika ada isian yang salah, pesan muncul di bawah kolom tersebut, misalnya "Nama 
 1. Buka sebuah hasil (dari Simulasi atau Riwayat), lalu klik **Bandingkan kapasitas**, atau buka menu **Perbandingan**.
 2. Isi **Kapasitas alternatif (kWp)**, dan bila perlu **Kapasitas tambahan (opsional)**.
 3. Klik **Bandingkan**. Tabel menampilkan estimasi bulanan dan **Total tahunan (kWh)** untuk kapasitas acuan dan tiap kapasitas alternatif.
+
+Tombol **Kembali ke hasil** membuka hasil acuan beserta status penyimpanannya.
 
 Aturan: kapasitas antara 0,01 dan 10.000 kWp, maksimal dua angka desimal, dan tiap kapasitas harus berbeda. Perbandingan tidak memanggil internet lagi karena memakai data radiasi dari simulasi acuan.
 

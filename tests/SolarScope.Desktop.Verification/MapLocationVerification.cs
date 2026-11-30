@@ -65,6 +65,27 @@ internal static class MapLocationVerification
             Find<Button>(dialog, "btnCancelMap").PerformClick();
         });
         Check(latitude.Text == "" && longitude.Text == "", "Cancel on an empty draft leaves the fields blank");
+        Interact(dialog =>
+        {
+            var map = Find<MapControl>(dialog, "locationMap");
+            WaitFor(() => (bool)dialog.GetType().GetField("mapReady", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!);
+            for (var attempt = 0; attempt < 12 && !map.ContainsFocus; attempt++) Press(dialog, Keys.Tab);
+            Check(map.ContainsFocus, "Map canvas accepts keyboard focus");
+            var before = map.Map.Navigator.Viewport.CenterX;
+            Press(dialog, Keys.Right);
+            WaitFor(() => map.Map.Navigator.Viewport.CenterX > before);
+            Check(map.Map.Navigator.Viewport.CenterX > before, "Keyboard pans the focused map");
+            map.Controls.Cast<Control>().Single().Focus();
+            Press(dialog, Keys.Space);
+            Check(Find<Button>(dialog, "btnUseMapLocation").Enabled, "Space selects the map center");
+            var view = map.Map.Navigator.Viewport;
+            var (lon, lat) = SphericalMercator.ToLonLat(view.CenterX, view.CenterY);
+            Check(Find<Label>(dialog, "mapCoordinates").Text.Contains(lat.ToString("0.######", DisplayFormat.Culture))
+                && Find<Label>(dialog, "mapCoordinates").Text.Contains(lon.ToString("0.######", DisplayFormat.Culture)),
+                "Keyboard selection uses the map center coordinates");
+            Press(dialog, Keys.Escape);
+        });
+        Check(latitude.Text == "" && longitude.Text == "", "Escape after keyboard selection preserves the draft");
         name.Text = "Nama awal";
         latitude.Text = "-7,7956";
         longitude.Text = "110,3695";
@@ -106,7 +127,9 @@ internal static class MapLocationVerification
             responses.FailTiles = false;
             retry.PerformClick();
             WaitFor(() => Find<Button>(dialog, "btnUseMapLocation").Enabled);
-            Find<Button>(dialog, "btnUseMapLocation").PerformClick();
+            Find<MapControl>(dialog, "locationMap").Controls.Cast<Control>().Single().Focus();
+            Press(dialog, Keys.Enter);
+            WaitFor(() => dialog.DialogResult == DialogResult.OK);
         });
         Check(name.Text == "Depok, Sleman" && latitude.Text == "-7,7956" && longitude.Text == "110,3695" && responses.Lookups == 1,
             "A successful retry and confirmation use the resolved name and the original pin coordinates");
@@ -188,6 +211,21 @@ internal static class MapLocationVerification
             Thread.Sleep(10);
         }
         if (!test()) throw new TimeoutException("The map did not reach the expected state.");
+    }
+
+    private static void Press(Form dialog, Keys key)
+    {
+        dialog.Activate();
+        SendKeys.SendWait(key switch
+        {
+            Keys.Right => "{RIGHT}",
+            Keys.Space => " ",
+            Keys.Escape => "{ESC}",
+            Keys.Enter => "{ENTER}",
+            Keys.Tab => "{TAB}",
+            _ => throw new ArgumentOutOfRangeException(nameof(key))
+        });
+        Application.DoEvents();
     }
 
     private static void Click(Control control, int x, int y)

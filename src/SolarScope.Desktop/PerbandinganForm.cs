@@ -13,13 +13,14 @@ public partial class PerbandinganForm : Form
     {
         if (source is null)
         {
-            sourceCard.Visible = false;
+            sourceCard.Visible = btnBackToResult.Visible = false;
             btnCreate.Click += (_, _) => controller.Navigate(Screen.Input);
             btnHistory.Click += (_, _) => controller.Navigate(Screen.History);
             return;
         }
 
         empty.Visible = false;
+        btnBackToResult.Click += (_, _) => controller.ReturnToComparisonSource(source);
         var location = string.IsNullOrWhiteSpace(source.Location.LocationName)
             ? $"{Form1.FormatCoordinate(source.Location.Latitude)} / {Form1.FormatCoordinate(source.Location.Longitude)}"
             : source.Location.LocationName;
@@ -44,7 +45,7 @@ public partial class PerbandinganForm : Form
         ResetTable();
         if (!TryCapacity(alternative.Text, out decimal first))
         {
-            ShowError("Masukkan kapasitas alternatif dalam kWp.");
+            ShowError("Masukkan kapasitas alternatif. Kapasitas harus antara 0,01 dan 10.000 kWp, maksimal dua angka desimal.");
             alternative.Focus();
             return;
         }
@@ -113,8 +114,7 @@ public partial class PerbandinganForm : Form
     }
 
     private static bool TryCapacity(string text, out decimal value) =>
-        decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, DisplayFormat.Culture, out value)
-        || decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
+        SolarScope.CapacityInput.TryParse(text, out value);
 
     private static string FormatCapacity(double value) => $"{value.ToString("0.##", DisplayFormat.Culture)} kWp";
     private static string FormatEnergy(double value) => value.ToString("N2", DisplayFormat.Culture);

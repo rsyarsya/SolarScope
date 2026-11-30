@@ -20,12 +20,12 @@ public partial class Form1 : Form
         tbLokasi.Text = draft.Location;
         tbLatitude.Text = draft.Latitude;
         tbLongitude.Text = draft.Longitude;
-        nudKapasitas.Value = draft.Capacity;
+        nudKapasitas.Text = draft.CapacityText ?? draft.Capacity.ToString(DisplayFormat.Culture);
         tbNamaSimulasi.TextChanged += (_, _) => { CaptureDraft(); errorNama.Text = ""; };
         tbLokasi.TextChanged += (_, _) => { CaptureDraft(); errorLokasi.Text = ""; };
         tbLatitude.TextChanged += (_, _) => { CaptureDraft(); errorKoordinat.Text = ""; };
         tbLongitude.TextChanged += (_, _) => { CaptureDraft(); errorLongitude.Text = ""; };
-        nudKapasitas.ValueChanged += (_, _) => { CaptureDraft(); errorKapasitas.Text = ""; };
+        nudKapasitas.TextChanged += (_, _) => { CaptureDraft(); errorKapasitas.Text = ""; };
         btnPickLocation.Click += (_, _) => PickLocation();
         btnLihatHasil.Click += async (_, _) => await CalculateAsync();
         FormClosed += (_, _) => calculation?.Cancel();
@@ -71,7 +71,11 @@ public partial class Form1 : Form
     private void CaptureDraft()
     {
         if (controller != null)
-            controller.Session.Draft = new(tbNamaSimulasi.Text, tbLokasi.Text, nudKapasitas.Value, tbLatitude.Text, tbLongitude.Text);
+        {
+            CapacityInput.TryParse(nudKapasitas.Text, out var capacity);
+            controller.Session.Draft = new(tbNamaSimulasi.Text, tbLokasi.Text, capacity,
+                tbLatitude.Text, tbLongitude.Text, nudKapasitas.Text);
+        }
     }
     private async Task CalculateAsync()
     {
@@ -80,7 +84,7 @@ public partial class Form1 : Form
         btnLihatHasil.Text = "Hitung estimasi";
         errorNama.Text = string.IsNullOrWhiteSpace(tbNamaSimulasi.Text) ? "Nama simulasi wajib diisi." : "";
         errorLokasi.Text = string.IsNullOrWhiteSpace(tbLokasi.Text) ? "Lokasi wajib diisi." : "";
-        errorKapasitas.Text = nudKapasitas.Value <= 0 ? "Kapasitas harus lebih dari 0 kWp." : "";
+        errorKapasitas.Text = CapacityInput.TryParse(nudKapasitas.Text, out _) ? "" : CapacityInput.ErrorMessage;
         bool validLatitude = TryCoordinate(tbLatitude.Text, 90, out double latitude);
         bool validLongitude = TryCoordinate(tbLongitude.Text, 180, out double longitude);
         errorKoordinat.Text = validLatitude ? "" : "Masukkan Latitude antara −90 dan 90.";
@@ -92,7 +96,8 @@ public partial class Form1 : Form
         if (errorKapasitas.Text.Length > 0) { nudKapasitas.Focus(); return; }
         CaptureDraft();
         var draft = controller.Session.Draft with { Name = tbNamaSimulasi.Text.Trim(), Location = tbLokasi.Text.Trim() };
-        if (controller.Session.CurrentResult is { } previous && previous.Input == draft)
+        if (controller.Session.CurrentResult is { } previous && previous.Input is { } previousInput
+            && previousInput with { CapacityText = null } == draft with { CapacityText = null })
         {
             controller.ShowResult(previous, Screen.Input);
             return;

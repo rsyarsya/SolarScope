@@ -47,7 +47,8 @@ partial class HasilForm
         btnEdit = Button("btnEdit", "Ubah input");
         btnKembali = Button("btnKembali", "Kembali ke riwayat");
         btnCompareCapacities = Button("btnCompareCapacities", "Bandingkan kapasitas");
-        var footer = Across(Stack(2, source, lblStatus), Actions(btnKembali, btnCompareCapacities, btnEdit, btnSave));
+        lblStatus.Dock = DockStyle.Top;
+        var footer = Stack(4, Across(source, Actions(btnKembali, btnCompareCapacities, btnEdit, btnSave)), lblStatus);
         Page(this, "Hasil", Stack(10, Stack(3, Title("Hasil"), lblIdentitas), annual, stats, dgvBulanan, footer));
     }
 }

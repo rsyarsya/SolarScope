@@ -35,7 +35,7 @@ internal sealed class MapLocationDialog : Form
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly SemaphoreSlim TileRequests = new(1);
     private static long nextTileRequest;
-    private readonly MapControl map = new() { Name = "locationMap", Dock = DockStyle.Fill, AccessibleName = "Peta lokasi" };
+    private readonly MapControl map = new() { Name = "locationMap", Dock = DockStyle.Fill, AccessibleName = "Peta lokasi", TabStop = true };
     private readonly MemoryLayer marker = new()
     {
         Name = "Titik terpilih",
@@ -48,6 +48,7 @@ internal sealed class MapLocationDialog : Form
         }
     };
     private readonly Label status = Note("");
+    private readonly Label keyboardHelp = Note("Fokuskan peta dengan Tab. Panah menggeser peta, Spasi memilih titik tengah, Enter mengonfirmasi, Esc membatalkan.");
     private readonly Label coordinates = Note("Klik peta untuk memilih titik.");
     private readonly Button retry = Button("btnRetryMap", "Muat ulang peta");
     private readonly Button confirm = Button("btnUseMapLocation", "Gunakan lokasi ini", primary: true);
@@ -81,6 +82,7 @@ internal sealed class MapLocationDialog : Form
         BackColor = Canvas;
         Font = DesktopLayout.Font(11);
 
+        keyboardHelp.Dock = DockStyle.Top;
         status.Name = "mapStatus";
         status.AccessibleRole = AccessibleRole.Alert;
         coordinates.Name = "mapCoordinates";
@@ -105,7 +107,7 @@ internal sealed class MapLocationDialog : Form
         content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         content.Controls.Add(Across(coordinates, Actions(zoomOut, zoomIn)), 0, 0);
         content.Controls.Add(map, 0, 1);
-        content.Controls.Add(Stack(8, Across(attribution, retry), status, Across(Note(""), Actions(cancel, confirm))), 0, 2);
+        content.Controls.Add(Stack(8, keyboardHelp, Across(attribution, retry), status, Across(Note(""), Actions(cancel, confirm))), 0, 2);
         Controls.Add(content);
         confirm.Click += async (_, _) => await ConfirmAsync();
         retry.Click += (_, _) => LoadTiles();
@@ -125,6 +127,32 @@ internal sealed class MapLocationDialog : Form
             map.Map.Navigator.CenterOnAndZoomTo(center.ToWorld(), ZoomZeroResolution / (1 << zoom));
             LoadTiles();
         };
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (map.ContainsFocus && keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Space)
+        {
+            if (mapReady && !resolving)
+            {
+                var view = map.Map.Navigator.Viewport;
+                if (keyData == Keys.Space)
+                {
+                    var (longitude, latitude) = SphericalMercator.ToLonLat(view.CenterX, view.CenterY);
+                    var selected = new MapPoint(latitude, longitude);
+                    if (selected.CanPlot) SetPoint(selected);
+                }
+                else
+                {
+                    var distance = view.Resolution * 64;
+                    var x = view.CenterX + (keyData == Keys.Right ? distance : keyData == Keys.Left ? -distance : 0);
+                    var y = view.CenterY + (keyData == Keys.Up ? distance : keyData == Keys.Down ? -distance : 0);
+                    map.Map.Navigator.CenterOn(new MPoint(x, y));
+                }
+            }
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     private void SetPoint(MapPoint selected)

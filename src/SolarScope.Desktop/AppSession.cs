@@ -4,7 +4,7 @@ using SolarScope.Core.Models;
 namespace SolarScope;
 
 public sealed record SimulationDraft(
-    string Name, string Location, decimal Capacity, string Latitude = "", string Longitude = "");
+    string Name, string Location, decimal Capacity, string Latitude = "", string Longitude = "", string? CapacityText = null);
 public sealed record SimulationResult(SimulationDraft? Input, Simulation Estimate);
 
 public static class DisplayFormat

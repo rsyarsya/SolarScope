@@ -8,7 +8,7 @@ partial class Form1
     private TextBox tbLokasi = null!;
     private TextBox tbLatitude = null!;
     private TextBox tbLongitude = null!;
-    private NumericUpDown nudKapasitas = null!;
+    private TextBox nudKapasitas = null!;
     private Label errorNama = null!;
     private Label errorLokasi = null!;
     private Label errorKoordinat = null!;
@@ -24,11 +24,7 @@ partial class Form1
         tbLokasi = Input("tbLokasi", "Mis. Yogyakarta");
         tbLatitude = Input("tbLatitude", "Mis. −7,7956");
         tbLongitude = Input("tbLongitude", "Mis. 110,3695");
-        nudKapasitas = new NumericUpDown
-        {
-            Name = "nudKapasitas", Minimum = 0, Maximum = 10000, Increment = 0.1m, DecimalPlaces = 2,
-            Value = 3, BorderStyle = BorderStyle.None, Font = DesktopLayout.Font(11), Dock = DockStyle.Fill
-        };
+        nudKapasitas = Input("nudKapasitas", "Mis. 2,5");
         errorNama = FieldError("errorNama");
         errorLokasi = FieldError("errorLokasi");
         errorKoordinat = FieldError("errorKoordinat");

@@ -35,7 +35,8 @@ public partial class HasilForm : Form
         else
         {
             btnSave.Enabled = true;
-            lblStatus.Text = saved.ErrorMessage;
+            lblStatus.Text = "Simulasi belum tersimpan. Coba Simpan lagi. " + saved.ErrorMessage;
+            lblStatus.AccessibleRole = AccessibleRole.Alert;
         }
     }
 
